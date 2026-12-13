@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """PostureBot: a tiny 8-bit bot that bobs in your terminal and says
-"Hey <name>, just reminding you to check your posture. Love you!" every N minutes.
+"Hey, just reminding you to check your posture. Love you!" every N minutes.
 
 Run it in a split pane next to Claude Code (or any terminal). It speaks
 for as long as it's running. Press q (or Ctrl+C) to stop.
 
   python3 posture_bot.py                      # opens straight away; uses saved settings
-  python3 posture_bot.py --name Meg --minutes 20
+  python3 posture_bot.py --minutes 20
   python3 posture_bot.py --voice Samantha --rate 165
   python3 posture_bot.py --side               # open in a side pane next to your AI tool / editor
 
-Keys:  r my reminder   n remind me now   + / - change minutes   m mute voice   b bot color   c change name   q quit
+Keys:  r my reminder   n remind me now   + / - change minutes   m mute voice   b bot color   q quit
 """
 import argparse
 import base64
@@ -30,7 +30,7 @@ else:
     import select
 
 CONFIG = os.path.expanduser("~/.posture-bot.json")
-DEFAULTS = {"name": "", "minutes": 30, "voice": "Kathy", "rate": None, "color": "periwinkle", "custom": ""}
+DEFAULTS = {"minutes": 30, "voice": "Kathy", "rate": None, "color": "periwinkle", "custom": ""}
 
 BODY = "\033[38;2;156;168;255m"   # periwinkle
 ACCENT = "\033[38;2;255;182;213m"  # blush
@@ -62,8 +62,7 @@ def message(cfg):
     custom = (cfg.get("custom") or "").strip()
     if custom:
         return custom
-    who = f"Hey {cfg['name']}," if cfg["name"] else "Hey,"
-    return f"{who} just reminding you to check your posture. Love you!"
+    return "Hey, just reminding you to check your posture. Love you!"
 
 
 WIN_SPEECH = """
@@ -241,13 +240,13 @@ def render(cfg, remaining, t, talking, muted, flash, editing=None):
     put(top + 12, f"{DIM}  every {cfg['minutes']:g} min{RESET}", left)
     put(top + 14, f"{DIM}  {status}{RESET}", left)
     keys = ("r  my reminder", "n  remind now", "+  longer", "-  shorter", "m  mute",
-            "b  bot color", "c  change name", "q  quit")
+            "b  bot color", "q  quit")
     for i, note in enumerate(keys):
         put(top + 15 + i, f"{DIM}  {note}{RESET}", left)
     base = top + 24
     if editing is not None:
         field, buf = editing
-        put(base, f"{ACCENT}  {'your name' if field == 'name' else 'your reminder'}:{RESET}", left)
+        put(base, f"{ACCENT}  your reminder:{RESET}", left)
         typed = wrap(buf + "▌")[-6:]
         for i, ln in enumerate(typed):
             put(base + 1 + i, f"{BOLD}  {ln}{RESET}", left)
@@ -317,7 +316,7 @@ SIDE_COLS = 20
 def pane_command(args):
     """The command that runs the bot itself, minus --side, as an argv list."""
     cmd = [sys.executable, os.path.abspath(__file__)]
-    for k in ("name", "minutes", "voice", "rate"):
+    for k in ("minutes", "voice", "rate"):
         v = getattr(args, k)
         if v is not None:
             cmd += ["--" + k, str(v)]
@@ -417,7 +416,6 @@ def open_side_pane(args):
 
 def main():
     ap = argparse.ArgumentParser(prog="posturebot", description="Cute posture reminder bot.")
-    ap.add_argument("--name", help="what the bot calls you")
     ap.add_argument("--minutes", type=float, help="reminder interval in minutes")
     ap.add_argument("--voice", help="voice name (macOS: say -v '?'; Windows: part of an installed voice name, e.g. Zira)")
     ap.add_argument("--rate", type=int, help="speech rate, words/min; default is the voice's own speed")
@@ -441,7 +439,7 @@ def main():
         sys.exit("posture-bot is already running in another pane - close that one first.")
 
     cfg = load_config()
-    for k in ("name", "minutes", "voice", "rate"):
+    for k in ("minutes", "voice", "rate"):
         v = getattr(args, k)
         if v is not None:
             cfg[k] = v
@@ -456,7 +454,7 @@ def main():
     sys.stdout.write("\033[?1049h\033[2J")    # alternate screen: leaves no scrollback junk
 
     muted = False
-    editing = None          # None, or the name being typed
+    editing = None          # None, or the reminder being typed
     proc = None
     flash_until = 0
     start = time.time()
@@ -467,7 +465,7 @@ def main():
             key = read_key()
             if editing is not None:
                 field, buf = editing
-                limit = 14 if field == "name" else 140
+                limit = 140
                 if key in ("\n", "\r"):
                     cfg[field] = buf.strip()
                     save_config(cfg)
@@ -485,9 +483,6 @@ def main():
                 names = list(PALETTES)
                 cfg["color"] = names[(names.index(cfg.get("color")) + 1) % len(names)] if cfg.get("color") in names else names[0]
                 save_config(cfg)
-                key = ""
-            elif key == "c":
-                editing = ("name", cfg["name"])
                 key = ""
             elif key == "r":
                 editing = ("custom", cfg.get("custom", ""))

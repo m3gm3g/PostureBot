@@ -32,7 +32,7 @@ python3 PostureBot/posture_bot.py
 ```
 
 Open it in a split pane and leave it there. It speaks for as long as it's running; `q` quits.
-It opens straight away with no setup questions (30 minutes, no name). Use `+` / `-` to change how often it reminds you and `c` to add your name. Settings are saved to `~/.posture-bot.json`.
+It opens straight away with no setup questions (30 minutes). Use `+` / `-` to change how often it reminds you. Settings are saved to `~/.posture-bot.json`.
 
 ## Side pane next to your AI tool
 
@@ -55,7 +55,6 @@ n  remind now
 -  shorter
 m  mute
 b  bot color
-c  change name
 q  quit
 ```
 
@@ -66,7 +65,7 @@ q  quit
 ## Options
 
 ```
-python3 posture_bot.py --name "Your name" --minutes 20
+python3 posture_bot.py --minutes 20
 python3 posture_bot.py --voice Samantha --rate 165     # macOS
 python3 posture_bot.py --voice Zira                    # Windows (part of an installed voice's name)
 ```
