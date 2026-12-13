@@ -4,7 +4,7 @@
 
 A tiny 8-bit bot that sits in a side pane of your terminal (next to Claude Code, vim, anything), bobs gently, and says out loud every so often:
 
-> "Hey *Your name*, just reminding you to check your posture. Love you!"
+> "Hey, just reminding you to check your posture. Love you!"
 
 Free, no accounts, no dependencies. One Python file.
 
@@ -32,7 +32,7 @@ python3 PostureBot/posture_bot.py
 ```
 
 Open it in a split pane and leave it there. It speaks for as long as it's running; `q` quits.
-The first run asks your name and how often (in minutes) to remind you. Settings are saved to `~/.posture-bot.json`.
+The first run asks how often (in minutes) to remind you. Press `c` any time to add your name. Settings are saved to `~/.posture-bot.json`.
 
 ## Side pane next to your AI tool
 

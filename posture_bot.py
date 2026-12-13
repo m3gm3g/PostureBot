@@ -315,12 +315,6 @@ def first_run_setup(cfg, args):
     """Thin, one-idea-per-line prompts that fit a narrow side pane."""
     if not sys.stdin.isatty():
         return
-    if args.name is None and not cfg["name"]:
-        try:
-            print(f"{BODY}hi! what's your{RESET}\n{BODY}name?{RESET}\n{DIM}enter to skip{RESET}")
-            cfg["name"] = input("> ").strip()[:14]
-        except EOFError:
-            pass
     if args.minutes is None and not os.path.exists(CONFIG):
         try:
             print(f"\n{BODY}remind you every{RESET}\n{BODY}how many minutes?{RESET}\n{DIM}enter for {cfg['minutes']:g}{RESET}")

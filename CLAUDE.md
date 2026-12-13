@@ -12,7 +12,7 @@ Free, MIT, single-file Python terminal app by Megan "Meg" Schmidt (Kitschy Lemon
 ## How the app works
 
 - **Config** in `~/.posture-bot.json` (`DEFAULTS` at top): `name`, `minutes`, `voice`, `rate` (None = voice's own speed, no `-r`), `color`, `custom`. Single-instance lock at `~/.posture-bot.lock`.
-- **Message**: `message(cfg)` returns the custom reminder if non-empty, else "Hey <name>, just reminding you to check your posture. Love you!". Clearing `custom` restores the default.
+- **Message**: `message(cfg)` returns the custom reminder if non-empty, else "Hey, just reminding you to check your posture. Love you!" ("Hey <name>," if a name was set with `c`; first run no longer asks for it). Clearing `custom` restores the default.
 - **Sprite**: `sprite_grid()` builds a 14x18 RGB pixel grid (2 pixels per terminal row); `sprite()` renders it with half-blocks. The bob is half a row: legs painted first, body in front sinks 1 pixel. `PALETTES` = periwinkle + butter (legs a darker shade). Eyes: open / blink / happy (during a reminder); cheeks pulse while talking; no mouth.
 - **Render**: absolute-positioned rows, auto-wrap off, alternate screen, full clear on resize (prevents scroll junk). Right-aligned panel is 18 cols wide; text wraps at `PANEL_TEXT_W = 16`. Never let a line reach the last column.
 - **Keys** (panel order): r my reminder, n remind now, +/- interval +-1 min (min 1), m mute, b bot color, c change name, q quit. Editing mode (name/reminder) swallows all keys; Esc cancels, Enter saves. Loop wakes instantly on keypress via `select`.
