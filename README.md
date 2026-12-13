@@ -49,14 +49,14 @@ Most terminals split 50/50; drag the divider to make the bot's pane narrow (it n
 ## Keys
 
 ```
-q  quit
+r  my reminder
 n  remind now
 +  longer
 -  shorter
 m  mute
 b  bot color
 c  change name
-r  my reminder
+q  quit
 ```
 
 - **`+` / `-`** change the interval by 1 minute (never below 1).

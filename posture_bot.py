@@ -10,7 +10,7 @@ for as long as it's running. Press q (or Ctrl+C) to stop.
   python3 posture_bot.py --voice Samantha --rate 165
   python3 posture_bot.py --side               # open in a side pane next to your AI tool / editor
 
-Keys:  q quit   n remind me now   + / - change minutes   m mute voice   b bot color   c change name   r my reminder
+Keys:  r my reminder   n remind me now   + / - change minutes   m mute voice   b bot color   c change name   q quit
 """
 import argparse
 import base64
@@ -240,8 +240,8 @@ def render(cfg, remaining, t, talking, muted, flash, editing=None):
     put(top + 11, f"{DIM}  next in {RESET}{BOLD}{fmt_clock(remaining)}{RESET}", left)
     put(top + 12, f"{DIM}  every {cfg['minutes']:g} min{RESET}", left)
     put(top + 14, f"{DIM}  {status}{RESET}", left)
-    keys = ("q  quit", "n  remind now", "+  longer", "-  shorter", "m  mute",
-            "b  bot color", "c  change name", "r  my reminder")
+    keys = ("r  my reminder", "n  remind now", "+  longer", "-  shorter", "m  mute",
+            "b  bot color", "c  change name", "q  quit")
     for i, note in enumerate(keys):
         put(top + 15 + i, f"{DIM}  {note}{RESET}", left)
     base = top + 24
