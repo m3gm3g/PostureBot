@@ -8,6 +8,7 @@ for as long as it's running. Press q (or Ctrl+C) to stop.
   python3 posture_bot.py                      # uses saved settings, asks on first run
   python3 posture_bot.py --name Meg --minutes 20
   python3 posture_bot.py --voice Samantha --rate 165
+  python3 posture_bot.py --side               # open in a side pane next to your AI tool / editor
 
 Keys:  q quit   n remind me now   + / - change minutes   m mute voice   b bot color   c change name   r my reminder
 """
@@ -332,6 +333,89 @@ def first_run_setup(cfg, args):
             except ValueError:
                 pass
 
+SIDE_COLS = 20
+
+
+def pane_command(args):
+    """The command that runs the bot itself, minus --side, as an argv list."""
+    cmd = [sys.executable, os.path.abspath(__file__)]
+    for k in ("name", "minutes", "voice", "rate"):
+        v = getattr(args, k)
+        if v is not None:
+            cmd += ["--" + k, str(v)]
+    return cmd
+
+
+def _osa(script):
+    return subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+
+
+def _q(s):
+    """Quote for AppleScript string literals."""
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def open_side_pane(args):
+    """Open the bot in a new pane beside the current terminal. Returns a message.
+
+    Works without a TTY (e.g. from an AI tool's shell), so it only looks at
+    environment variables and the terminal's own CLI/scripting hooks."""
+    import shlex
+    argv = pane_command(args)
+    line = " ".join(shlex.quote(a) for a in argv)
+    env = os.environ
+    prog = env.get("TERM_PROGRAM", "")
+
+    def run(cmd):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+        except OSError:
+            return False
+
+    if env.get("TMUX") and shutil.which("tmux"):
+        if run(["tmux", "split-window", "-h", "-d", "-l", str(SIDE_COLS)] + argv):
+            return "opened in a tmux pane"
+    if env.get("ZELLIJ") and shutil.which("zellij"):
+        if run(["zellij", "run", "-d", "right", "--"] + argv):
+            return "opened in a zellij pane"
+    if env.get("WEZTERM_PANE") and shutil.which("wezterm"):
+        if run(["wezterm", "cli", "split-pane", "--right", "--cells", str(SIDE_COLS), "--"] + argv):
+            return "opened in a wezterm pane"
+    if env.get("KITTY_WINDOW_ID") and shutil.which("kitten"):
+        if run(["kitten", "@", "launch", "--location=vsplit", "--keep-focus"] + argv):
+            return "opened in a kitty split"
+    if env.get("WT_SESSION") and shutil.which("wt"):
+        if run(["wt", "-w", "0", "split-pane", "-V", "-s", "0.2"] + argv):
+            return "opened in a Windows Terminal pane"
+    if platform.system() == "Darwin":
+        if prog == "ghostty":
+            r = _osa(
+                'tell application "Ghostty"\n'
+                '  set cfg to new surface configuration\n'
+                '  set command of cfg to ' + _q(line) + '\n'
+                '  split (focused terminal of selected tab of front window) direction right with configuration cfg\n'
+                'end tell')
+            if r.returncode == 0:
+                return "opened in a Ghostty split"
+        elif prog == "iTerm.app":
+            r = _osa(
+                'tell application "iTerm2" to tell current session of current window\n'
+                '  set s to (split vertically with default profile command ' + _q(line) + ')\n'
+                'end tell')
+            if r.returncode == 0:
+                return "opened in an iTerm2 split"
+        elif prog == "Apple_Terminal":
+            r = _osa('tell application "Terminal"\n  activate\n  do script ' + _q(line) + '\nend tell')
+            if r.returncode == 0:
+                return "opened in a new Terminal window (Terminal.app can't split panes; try tmux for a true side pane)"
+    elif platform.system() == "Linux":
+        for term in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm"):
+            if shutil.which(term):
+                flag = "--" if term == "gnome-terminal" else "-e"
+                if run([term, flag] + argv):
+                    return "opened in a new " + term + " window"
+    return None
+
 
 def main():
     ap = argparse.ArgumentParser(prog="posturebot", description="Cute posture reminder bot.")
@@ -339,7 +423,16 @@ def main():
     ap.add_argument("--minutes", type=float, help="reminder interval in minutes")
     ap.add_argument("--voice", help="voice name (macOS: say -v '?'; Windows: part of an installed voice name, e.g. Zira)")
     ap.add_argument("--rate", type=int, help="speech rate, words/min; default is the voice's own speed")
+    ap.add_argument("--side", action="store_true",
+                    help="open the bot in a new pane beside this terminal (tmux, zellij, wezterm, kitty, Ghostty, iTerm2, Windows Terminal...)")
     args = ap.parse_args()
+
+    if args.side:
+        msg = open_side_pane(args)
+        if msg:
+            print("posturebot: " + msg)
+            return
+        sys.exit("posturebot: couldn't open a split pane here. Open a new terminal tab or split yourself and run: posturebot")
 
     if IS_WIN:
         setup_windows_console()

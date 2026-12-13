@@ -34,6 +34,18 @@ python3 PostureBot/posture_bot.py
 Open it in a split pane and leave it there. It speaks for as long as it's running; `q` quits.
 The first run asks your name and how often (in minutes) to remind you. Settings are saved to `~/.posture-bot.json`.
 
+## Side pane next to your AI tool
+
+Terminal AI tools (Claude Code, Codex, Gemini CLI...) take over the whole screen, and a full-screen app can't run inside them. Run this from any shell, even one an AI tool gave you, and the bot opens in a new pane beside it:
+
+```
+posturebot --side
+```
+
+It works out your terminal on its own: tmux, zellij, WezTerm, kitty, Ghostty (1.3+, macOS), iTerm2, Windows Terminal, or a new window in Terminal.app and common Linux terminals. Anything else, open a split yourself and run `posturebot`. In Claude Code, type `! posturebot --side`.
+
+Most terminals split 50/50; drag the divider to make the bot's pane narrow (it needs about 20 columns).
+
 ## Keys
 
 ```
