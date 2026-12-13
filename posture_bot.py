@@ -5,7 +5,7 @@
 Run it in a split pane next to Claude Code (or any terminal). It speaks
 for as long as it's running. Press q (or Ctrl+C) to stop.
 
-  python3 posture_bot.py                      # uses saved settings, asks on first run
+  python3 posture_bot.py                      # opens straight away; uses saved settings
   python3 posture_bot.py --name Meg --minutes 20
   python3 posture_bot.py --voice Samantha --rate 165
   python3 posture_bot.py --side               # open in a side pane next to your AI tool / editor
@@ -311,22 +311,6 @@ def setup_windows_console():
     sys.stdout.reconfigure(encoding="utf-8")
 
 
-def first_run_setup(cfg, args):
-    """Thin, one-idea-per-line prompts that fit a narrow side pane."""
-    if not sys.stdin.isatty():
-        return
-    if args.minutes is None and not os.path.exists(CONFIG):
-        try:
-            print(f"\n{BODY}remind you every{RESET}\n{BODY}how many minutes?{RESET}\n{DIM}enter for {cfg['minutes']:g}{RESET}")
-            raw = input("> ").strip()
-        except EOFError:
-            raw = ""
-        if raw:
-            try:
-                cfg["minutes"] = max(0.1, float(raw))
-            except ValueError:
-                pass
-
 SIDE_COLS = 20
 
 
@@ -437,7 +421,6 @@ def main():
         sys.exit("posture-bot is already running in another pane - close that one first.")
 
     cfg = load_config()
-    first_run_setup(cfg, args)
     for k in ("name", "minutes", "voice", "rate"):
         v = getattr(args, k)
         if v is not None:

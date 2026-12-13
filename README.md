@@ -32,7 +32,7 @@ python3 PostureBot/posture_bot.py
 ```
 
 Open it in a split pane and leave it there. It speaks for as long as it's running; `q` quits.
-The first run asks how often (in minutes) to remind you. Press `c` any time to add your name. Settings are saved to `~/.posture-bot.json`.
+It opens straight away with no setup questions (30 minutes, no name). Use `+` / `-` to change how often it reminds you and `c` to add your name. Settings are saved to `~/.posture-bot.json`.
 
 ## Side pane next to your AI tool
 
