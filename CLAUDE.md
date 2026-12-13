@@ -50,3 +50,5 @@ No test suite. Verify by driving it in a pty (`pty.fork`), **always draining out
 ## Next feature
 
 Meg says what she wants; build it in `posture_bot.py`, test in a pty (see Testing), update README + this file in the same commit, then ship: bump `pyproject.toml`, push, tag `vX.Y.Z`. Actions does the rest. Verify PyPI/GitHub/tap after.
+
+`--side` in Ghostty: after the AppleScript split, `_shrink_ghostty_split` nudges the divider with `perform action "resize_split:right,N"` (8px per column, undershoots, re-reads the pane's width via `stty -f <tty> size` each step) until the pane is about `SIDE_COLS` wide.

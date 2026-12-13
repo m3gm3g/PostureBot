@@ -333,6 +333,24 @@ def _q(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def _shrink_ghostty_split(info):
+    """Ghostty splits 50/50; nudge the divider until the new pane is just wide
+    enough for the bot. Best effort: it undershoots on purpose (8px steps are a
+    bit smaller than a cell), so it converges instead of overshooting."""
+    try:
+        tid, tty = info.split("|")
+        for _ in range(6):
+            time.sleep(0.8)
+            cols = int(subprocess.run(["stty", "-f", tty, "size"], capture_output=True,
+                                      text=True).stdout.split()[1])
+            if cols <= SIDE_COLS + 2:
+                return
+            _osa('tell application "Ghostty" to perform action "resize_split:right,%d" on terminal id %s'
+                 % ((cols - SIDE_COLS - 2) * 8, _q(tid)))
+    except (OSError, ValueError, IndexError):
+        pass
+
+
 def open_side_pane(args):
     """Open the bot in a new pane beside the current terminal. Returns a message.
 
@@ -371,9 +389,11 @@ def open_side_pane(args):
                 'tell application "Ghostty"\n'
                 '  set cfg to new surface configuration\n'
                 '  set command of cfg to ' + _q(line) + '\n'
-                '  split (focused terminal of selected tab of front window) direction right with configuration cfg\n'
+                '  set t to split (focused terminal of selected tab of front window) direction right with configuration cfg\n'
+                '  return (id of t) & "|" & (tty of t)\n'
                 'end tell')
             if r.returncode == 0:
+                _shrink_ghostty_split(r.stdout.strip())
                 return "opened in a Ghostty split"
         elif prog == "iTerm.app":
             r = _osa(

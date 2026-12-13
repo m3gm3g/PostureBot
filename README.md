@@ -44,7 +44,7 @@ posturebot --side
 
 It works out your terminal on its own: tmux, zellij, WezTerm, kitty, Ghostty (1.3+, macOS), iTerm2, Windows Terminal, or a new window in Terminal.app and common Linux terminals. Anything else, open a split yourself and run `posturebot`. In Claude Code, type `! posturebot --side`.
 
-Most terminals split 50/50; drag the divider to make the bot's pane narrow (it needs about 20 columns).
+Ghostty is shrunk to fit automatically. Most other terminals split 50/50; drag the divider to make the bot's pane narrow (it needs about 20 columns).
 
 ## Keys
 
